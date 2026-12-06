@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de autorregulación académica</title>
+<style>
+/*
+VOICE: espacio de trabajo tranquilo; una cosa a la vez.
+IDEA: un cuaderno digital con páginas cortas y un índice lateral.
+PICTURE: el propio índice y las páginas; bloques plegables y callouts suaves.
+COLOUR and TYPE: blanco, tinta cálida #37352f, fondos pastel por fase; sans del sistema.
+LAYOUT: menú lateral fijo + una columna de lectura de 720px; en móvil, menú desplegable.
+*/
+:root{
+  --bg:#ffffff; --side:#f7f7f5; --ink:#37352f; --muted:#787774; --faint:#9b9a97; --line:#e9e9e7; --hover:#efefed;
+  --blue:#e7f3f8; --blueT:#337ea9; --green:#edf3ec; --greenT:#448361; --orange:#faebdd; --orangeT:#cc782f;
+  --purple:#f6f3f9; --purpleT:#9065b0; --yellow:#fbf3db; --yellowT:#c29343; --red:#fdebec; --redT:#d44c47; --gray:#f1f1ef;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+/* ---------- Menú lateral ---------- */
+aside{width:270px;flex:0 0 270px;background:var(--side);height:100vh;position:sticky;top:0;overflow-y:auto;padding:14px 8px 24px;border-right:1px solid var(--line)}
+.ws{display:flex;align-items:center;gap:8px;padding:6px 10px 14px;font-weight:600;font-size:14px}
+.ws .av{width:22px;height:22px;border-radius:5px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px}
+.prog{padding:0 10px 14px;font-size:12px;color:var(--muted)}
+.prog .bar{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.prog .bar div{height:100%;width:0;background:var(--greenT);transition:width .3s}
+.navlbl{font-size:12px;color:var(--faint);font-weight:600;padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:14px;color:#5f5e5b;cursor:pointer}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:#e8e8e6;color:var(--ink);font-weight:600}
+.nav a .ic{width:20px;text-align:center}
+.nav a .ok{margin-left:auto;font-size:12px;color:var(--greenT);opacity:0}
+.nav a.seen .ok{opacity:1}
+.nav .sub a{padding-left:34px}
+.sidefoot{padding:18px 10px 0;display:flex;flex-direction:column;gap:4px}
+.sidefoot button{background:none;border:none;text-align:left;padding:5px 0;font-size:13px;color:var(--muted);cursor:pointer}
+.sidefoot button:hover{color:var(--ink)}
+
+/* ---------- Página ---------- */
+main{flex:1;height:100vh;overflow-y:auto}
+.topbar{position:sticky;top:0;background:rgba(255,255,255,.96);z-index:5;display:flex;align-items:center;gap:8px;padding:10px 18px;font-size:14px;color:var(--muted);border-bottom:1px solid transparent}
+.topbar .crumb b{color:var(--ink);font-weight:500}
+#menuBtn{display:none;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.page{display:none;max-width:760px;margin:0 auto;padding:28px 48px 100px}
+.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+.icon{font-size:56px;line-height:1;margin:18px 0 8px}
+h1{font-size:40px;line-height:1.15;font-weight:700;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--muted);font-size:17px;margin:0 0 22px}
+h2{font-size:24px;font-weight:600;margin:34px 0 6px}
+h3{font-size:19px;font-weight:600;margin:24px 0 4px}
+p{margin:6px 0 10px}
+.muted{color:var(--muted)}
+small{font-size:13px}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+ul,ol{padding-left:24px;margin:6px 0 10px}
+li{margin:3px 0}
+
+/* Propiedades estilo base de datos */
+.props{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px;margin:4px 0 22px}
+.props .k{color:var(--muted)}
+
+/* Callouts */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:6px;background:var(--gray);margin:12px 0}
+.callout .e{font-size:20px;line-height:1.4}
+.callout.blue{background:var(--blue)}.callout.green{background:var(--green)}.callout.orange{background:var(--orange)}
+.callout.purple{background:var(--purple)}.callout.yellow{background:var(--yellow)}.callout.red{background:var(--red)}
+.callout p:first-child{margin-top:0}.callout p:last-child{margin-bottom:0}
+
+/* Pendientes */
+.todo{background:var(--yellow);border-bottom:2px solid #e8c86a;padding:0 3px;border-radius:3px}
+.todo::before{content:"✎ ";color:var(--yellowT)}
+.todo-box{display:flex;gap:10px;background:var(--yellow);border-radius:6px;padding:10px 14px;font-size:14px;margin:10px 0}
+.todo-box::before{content:"✎";color:var(--yellowT);font-weight:700}
+body.hide-todo .todo{background:none;border:none;padding:0}
+body.hide-todo .todo::before{content:""}
+body.hide-todo .todo-box{display:none}
+
+/* Toggles */
+details{margin:2px 0;border-radius:6px}
+details>summary{list-style:none;cursor:pointer;padding:6px 6px 6px 28px;position:relative;border-radius:6px;font-weight:500}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";position:absolute;left:9px;top:6px;color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary:hover{background:var(--hover)}
+details .in{padding:4px 6px 10px 28px}
+
+/* Tarjetas en galería */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.gcard{border:1px solid var(--line);border-radius:8px;padding:14px;text-decoration:none;cursor:pointer;background:#fff;transition:box-shadow .15s}
+.gcard:hover{box-shadow:0 2px 10px rgba(15,15,15,.08)}
+.gcard .e{font-size:26px}
+.gcard b{display:block;margin:6px 0 2px}
+.gcard small{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+
+/* Etiquetas */
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:4px;background:var(--gray);color:var(--ink);margin-right:4px;white-space:nowrap}
+.pill.blue{background:#d3e5ef}.pill.green{background:#dbeddb}.pill.orange{background:#fadec9}.pill.purple{background:#e8deee}.pill.red{background:#ffe2dd}
+
+/* Tablas */
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);background:#fbfbfa}
+
+/* Casillas */
+.todo-list label{display:flex;gap:10px;align-items:flex-start;padding:3px 4px;border-radius:4px;cursor:pointer}
+.todo-list label:hover{background:var(--hover)}
+.todo-list input{appearance:none;width:16px;height:16px;border:1.5px solid #9b9a97;border-radius:3px;margin-top:4px;flex:0 0 auto;cursor:pointer;display:grid;place-items:center}
+.todo-list input:checked{background:#2383e2;border-color:#2383e2}
+.todo-list input:checked::after{content:"✓";color:#fff;font-size:12px;line-height:1}
+.todo-list input:focus-visible{outline:2px solid #2383e2;outline-offset:2px}
+.todo-list label.done span{text-decoration:line-through;color:var(--faint)}
+.count{font-size:13px;color:var(--muted);margin:4px 4px 0}
+
+/* Pasos (revelado progresivo) */
+.stepper .dots{display:flex;gap:6px;margin:10px 0 16px;flex-wrap:wrap}
+.stepper .dots button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+.stepper .dots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stepper .dots button.done{color:var(--greenT);border-color:#cfe3cf}
+.step{display:none}.step.on{display:block;animation:fade .2s}
+.stepnav{display:flex;justify-content:space-between;margin-top:18px}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.btn:hover{background:var(--hover)}
+.btn.dark{background:#2383e2;border-color:#2383e2;color:#fff}
+.btn.dark:hover{background:#0b6bcb}
+
+blockquote{border-left:3px solid var(--ink);margin:10px 0;padding:2px 14px;font-size:16px}
+.cornell{display:grid;grid-template-columns:34% 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px;margin:10px 0}
+.cornell>div{padding:12px 14px}
+.cornell .cue{background:#fbfbfa;border-right:1px solid var(--line)}
+.cornell .sum{grid-column:1/3;border-top:1px solid var(--line);background:var(--green)}
+.cornell .h{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+@media(max-width:600px){.cornell{grid-template-columns:1fr}.cornell .cue{border-right:none;border-bottom:1px solid var(--line)}.cornell .sum{grid-column:1}}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.flow span{background:var(--gray);border-radius:6px;padding:6px 10px;font-size:14px}
+.flow i{font-style:normal;color:var(--faint)}
+
+/* Pomodoro */
+.pomo{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:16px}
+.clock{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;min-width:140px}
+
+/* Quiz */
+.qz{border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0}
+.qz p{font-weight:600;margin-top:0}
+.qz label{display:flex;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:15px}
+.qz label:hover{background:var(--hover)}
+.qz label.right{background:var(--green)}
+.qz label.wrong{background:var(--red)}
+.qz .fb{display:none;font-size:14px;margin-top:6px;color:var(--muted)}
+.qz.answered .fb{display:block}
+
+.likert{display:grid;grid-template-columns:1fr repeat(5,40px);align-items:center;font-size:14px}
+.likert>*{padding:6px 0;border-bottom:1px solid var(--line)}
+.likert .h{text-align:center;color:var(--muted);font-size:12px}
+.likert input{justify-self:center;width:18px;height:18px;accent-color:#2383e2}
+
+.light{display:inline-block;width:10px;height:10px;border-radius:50%;background:#d3d3d1;margin-right:6px}
+.light.g{background:#4dab9a}.light.y{background:#ffb110}.light.r{background:#e16259}
+.track input{width:64px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:3px 6px}
+
+pre{white-space:pre-wrap;background:#f7f6f3;border-radius:6px;padding:14px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:6px 0 12px}
+.refs p{padding-left:2em;text-indent:-2em;font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:48px;padding-top:18px;border-top:1px solid var(--line)}
+.pager button{background:none;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left;max-width:48%}
+.pager button:hover{background:var(--hover)}
+.pager small{display:block;color:var(--muted)}
+.pager .nx{margin-left:auto;text-align:right}
+
+/* Móvil */
+@media(max-width:860px){
+  aside{position:fixed;left:0;top:0;z-index:20;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.1)}
+  body.menu aside{transform:none}
+  #menuBtn{display:inline-block}
+  .page{padding:16px 20px 80px}
+  h1{font-size:32px}
+  .props{grid-template-columns:1fr}.props .k{margin-top:6px}
+}
+@media print{
+  aside,.topbar,.pager,.no-print{display:none!important}
+  body,main{display:block;height:auto;overflow:visible}
+  .page{display:block!important;page-break-after:always}
+  .step{display:block!important}
+  details .in{display:block}
+}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="ws"><span class="av">A</span>Guía de autorregulación</div>
+  <div class="prog">Páginas visitadas: <b id="seenN">0</b> de <b id="seenT">0</b><div class="bar"><div id="seenBar"></div></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sidefoot">
+    <button id="toggleTodo">✎ Ocultar pendientes</button>
+    <button onclick="try{window.print()}catch(e){}">⎙ Imprimir o guardar como PDF</button>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar"><button id="menuBtn">☰ Menú</button><span class="crumb" id="crumb"></span></div>
+
+  <!-- ============ INICIO ============ -->
+  <article class="page" id="inicio" data-ic="🏠" data-t="Inicio">
+    <div class="icon">🧭</div>
+    <h1>Guía de autorregulación académica</h1>
+    <p class="lead">Ingeniería en Inteligencia Artificial y Ciencia de Datos · Universidad del Cauca</p>
+    <div class="props">
+      <span class="k">Integrantes</span><span><span class="todo">Nombre 1, Nombre 2, Nombre 3</span></span>
+      <span class="k">Docente</span><span><span class="todo">Nombre del docente</span></span>
+      <span class="k">Fecha</span><span><span class="todo">Fecha de entrega</span></span>
+      <span class="k">Fases</span><span><span class="pill blue">Planificación</span><span class="pill green">Ejecución y monitoreo</span><span class="pill orange">Autoevaluación</span></span>
+    </div>
+    <div class="callout blue"><span class="e">💡</span><div><b>Pregunta orientadora</b><p>¿Cómo podemos integrar las técnicas de estudio y las estrategias de autorregulación académica para fortalecer nuestro aprendizaje autónomo en contextos mediados por tecnologías digitales?</p></div></div>
+    <p>Esta guía actualiza nuestra guía de la semana anterior y la convierte en una herramienta de trabajo. No hace falta leerla de una vez: <b>cada página es corta y se enfoca en una sola cosa.</b> Avanza con el menú de la izquierda o con los botones del final de cada página.</p>
+
+    <h2>Por dónde empezar</h2>
+    <div class="gallery">
+      <a class="gcard" data-go="diagnostico"><span class="e">🎯</span><b>1 · Planificación</b><small>Quiénes somos como estudiantes, qué queremos lograr y con qué tiempo.</small></a>
+      <a class="gcard" data-go="texto"><span class="e">📖</span><b>2 · Ejecución y monitoreo</b><small>Aplicamos las técnicas a un texto de nuestra carrera.</small></a>
+      <a class="gcard" data-go="quiz"><span class="e">🔁</span><b>3 · Autoevaluación</b><small>Qué funcionó y qué vamos a cambiar.</small></a>
+      <a class="gcard" data-go="ia"><span class="e">🤖</span><b>Uso crítico de la IA</b><small>Cómo usamos la IA y qué corregimos.</small></a>
+    </div>
+    <details><summary>¿En qué modelo se basa esta guía?</summary><div class="in">
+      <p>En el modelo cíclico de autorregulación de Zimmerman (2002): <b>previsión</b> (planificar), <b>desempeño</b> (ejecutar y monitorear) y <b>autorreflexión</b> (evaluar y ajustar). La fase 3 vuelve a la 1, así que la guía se usa cada semana.</p>
+      <div class="flow"><span>🎯 Planificar</span><i>→</i><span>📖 Ejecutar y monitorear</span><i>→</i><span>🔁 Evaluar y ajustar</span><i>↺</i></div>
+    </div></details>
+    <details><summary>¿Qué significan las marcas amarillas?</summary><div class="in">
+      <p>Señalan datos del equipo que deben completarse antes de entregar, como <span class="todo">esto</span>. Puedes ocultarlas con “Ocultar pendientes” en el menú.</p>
+    </div></details>
+  </article>
+
+  <!-- ============ FASE 1 ============ -->
+  <article class="page" id="diagnostico" data-ic="🔍" data-t="Diagnóstico" data-g="Fase 1 · Planificación">
+    <div class="icon">🔍</div>
+    <h1>Fortalezas y dificultades</h1>
+    <p class="lead">Fase 1 · Planificación. Partimos de lo que ya sabemos de nosotros mismos.</p>
+    <div class="cols">
+      <div>
+        <h3>💪 Fortalezas</h3>
+        <ul>
+          <li><b>Curiosidad y pensamiento crítico:</b> no nos quedamos con dudas.</li>
+          <li><b>Comprensión lectora y redacción</b> en textos generales.</li>
+          <li><b>Estrategias ya en uso:</b> resúmenes a mano, mapas conceptuales, notas adhesivas.</li>
+          <li><b>Trabajo autónomo y en equipo</b>, responsabilidad y disciplina.</li>
+          <li><b>Manejo de herramientas digitales</b> (campus virtual, IA, buscadores).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>🧱 Dificultades</h3>
+        <ul>
+          <li><b>D1 · Tiempo:</b> clases, equipo y vida personal se cruzan y las tareas se acumulan.</li>
+          <li><b>D2 · Textos técnicos</b>, muchos en inglés.</li>
+          <li><b>D3 · Escribir con palabras propias:</b> riesgo de copiar o de resumir sin jerarquizar.</li>
+          <li><b>D4 · Cansancio y estrés</b> en semanas de mucha carga.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="todo-box">Confirmen las fortalezas de cada integrante. D2 y D3 son supuestos para primer semestre: verifiquen si aplican a todos.</div>
+    <div class="callout"><span class="e">➡️</span><div>Cada dificultad da origen a un objetivo SMART en la página siguiente.</div></div>
+  </article>
+
+  <article class="page" id="smart" data-ic="🎯" data-t="Objetivos SMART" data-g="Fase 1 · Planificación">
+    <div class="icon">🎯</div>
+    <h1>Tres objetivos SMART</h1>
+    <p class="lead">Específicos, medibles, alcanzables, relevantes y con tiempo definido. Abre cada objetivo para ver cómo cumple los criterios.</p>
+
+    <div class="callout blue"><span class="e">⏱️</span><div><span class="pill">Responde a D1 y D4</span><p><b>Objetivo 1 · Tiempo de estudio.</b> Cumplir al menos el 85 % de los bloques de estudio planificados (12 h a la semana: 2 h diarias de lunes a sábado, con Pomodoro) y registrarlos en la bitácora durante las 6 semanas siguientes a la entrega.</p></div></div>
+    <details><summary>Ver criterios SMART del objetivo 1</summary><div class="in"><div class="tw"><table>
+      <tr><th>S</th><td>Bloques fijos de lunes a sábado con Pomodoro.</td></tr>
+      <tr><th>M</th><td>% cumplido = bloques hechos ÷ 6 por semana.</td></tr>
+      <tr><th>A</th><td>Retoma las 2 h diarias de la guía anterior: no suma tiempo, lo protege.</td></tr>
+      <tr><th>R</th><td>Sin tiempo protegido no se cumplen los otros objetivos ni el proyecto integrador.</td></tr>
+      <tr><th>T</th><td>6 semanas, revisión cada domingo.</td></tr></table></div></div></details>
+
+    <div class="callout green"><span class="e">📖</span><div><span class="pill">Responde a D2</span><p><b>Objetivo 2 · Lectura crítica técnica.</b> Leer críticamente un artículo académico de IA o ciencia de datos por semana durante 6 semanas, completando la ficha de lectura y obteniendo 4 de 5 o más en la lista de comprensión.</p></div></div>
+    <details><summary>Ver criterios SMART del objetivo 2</summary><div class="in"><div class="tw"><table>
+      <tr><th>S</th><td>Artículos del área con una ficha de lectura definida.</td></tr>
+      <tr><th>M</th><td>Fichas completas (meta: 6) y puntaje en la lista de comprensión.</td></tr>
+      <tr><th>A</th><td>Un artículo por semana cabe en 2 de los 6 bloques.</td></tr>
+      <tr><th>R</th><td>El proyecto integrador exige leer literatura técnica sobre datos académicos.</td></tr>
+      <tr><th>T</th><td>Semanas 1 a 6, una ficha cada sábado.</td></tr></table></div></div></details>
+
+    <div class="callout orange"><span class="e">✍️</span><div><span class="pill">Responde a D3</span><p><b>Objetivo 3 · Escritura propia.</b> Por cada artículo, escribir una paráfrasis y un resumen de 150 a 200 palabras con cita APA 7, que cumplan toda la lista de verificación y pasen la revisión de un compañero, durante las mismas 6 semanas.</p></div></div>
+    <details><summary>Ver criterios SMART del objetivo 3</summary><div class="in"><div class="tw"><table>
+      <tr><th>S</th><td>Paráfrasis + resumen + cita APA de cada lectura.</td></tr>
+      <tr><th>M</th><td>6 productos, 100 % de la lista y visto bueno del revisor.</td></tr>
+      <tr><th>A</th><td>Se hace sobre apuntes ya organizados, en unos 45 minutos.</td></tr>
+      <tr><th>R</th><td>Evita el plagio y prepara los antecedentes del proyecto integrador.</td></tr>
+      <tr><th>T</th><td>Entrega cada domingo; revisión cruzada el lunes.</td></tr></table></div></div></details>
+
+    <div class="todo-box">Pongan las fechas exactas de las 6 semanas y ajusten las metas si alguien tiene menos tiempo.</div>
+  </article>
+
+  <article class="page" id="tiempo" data-ic="🗓️" data-t="Planificación del tiempo" data-g="Fase 1 · Planificación">
+    <div class="icon">🗓️</div>
+    <h1>Planificación del tiempo</h1>
+    <p class="lead">Tres técnicas sencillas que se usan juntas.</p>
+    <ol>
+      <li><b>Calendario semanal con bloques fijos:</b> el estudio se trata como una clase más.</li>
+      <li><b>Matriz de Eisenhower</b> cada lunes: ordenar por urgencia e importancia.</li>
+      <li><b>Pomodoro</b> dentro de cada bloque: 25 min de trabajo y 5 de pausa; cada 4 ciclos, una pausa larga (Cirillo, 2018).</li>
+    </ol>
+    <div class="callout yellow"><span class="e">📌</span><div><b>Regla de entrega:</b> todo termina un día antes de la fecha límite; ese día es para revisar.</div></div>
+
+    <details><summary>Ver la semana tipo</summary><div class="in"><div class="tw"><table>
+      <tr><th></th><th>Bloque A (1 h)</th><th>Bloque B (1 h)</th></tr>
+      <tr><th>Lunes</th><td>Matriz de Eisenhower y plan semanal</td><td>Tareas de la semana</td></tr>
+      <tr><th>Martes</th><td>Repaso de clase</td><td>Apuntes Cornell de la lectura</td></tr>
+      <tr><th>Miércoles</th><td>Ejercicios de matemáticas o programación</td><td>Reunión corta del equipo (30 min)</td></tr>
+      <tr><th>Jueves</th><td>Repaso de clase</td><td>Paráfrasis y resumen</td></tr>
+      <tr><th>Viernes</th><td>Ejercicios</td><td>Pendientes antes de entregas</td></tr>
+      <tr><th>Sábado</th><td>Lectura crítica</td><td>Cierre de la ficha de lectura</td></tr>
+      <tr><th>Domingo</th><td>Descanso</td><td>Revisión del avance SMART (20 min)</td></tr>
+    </table></div><div class="todo-box">Reemplacen con el horario real de cada integrante.</div></div></details>
+
+    <details><summary>Ver la matriz de Eisenhower de ejemplo</summary><div class="in"><div class="tw"><table>
+      <tr><th></th><th>Urgente</th><th>No urgente</th></tr>
+      <tr><th>Importante</th><td>🔴 Entrega de Lectura y Escritura del viernes</td><td>🔵 Ficha de lectura semanal; avance del proyecto integrador</td></tr>
+      <tr><th>No importante</th><td>🟡 Mensajes del grupo y trámites: en bloques cortos</td><td>⚪ Redes sociales: solo en las pausas largas</td></tr>
+    </table></div></div></details>
+
+    <h2>Pruébalo ahora</h2>
+    <div class="pomo">
+      <div class="clock" id="pomoClock">25:00</div>
+      <div>
+        <div><span class="pill blue" id="pomoMode">Trabajo</span> <small class="muted">Ciclos de hoy: <b id="pomoCount">0</b></small></div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn dark" id="pomoStart">Iniciar</button>
+          <button class="btn" id="pomoReset">Reiniciar</button>
+          <button class="btn" id="pomoSkip">Saltar</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ FASE 2 ============ -->
+  <article class="page" id="texto" data-ic="📄" data-t="El texto elegido" data-g="Fase 2 · Ejecución y monitoreo">
+    <div class="icon">📄</div>
+    <h1>El texto que vamos a trabajar</h1>
+    <p class="lead">Fase 2 · Ejecución y monitoreo.</p>
+    <div class="props">
+      <span class="k">Título</span><span>Educational data mining and learning analytics: An updated survey</span>
+      <span class="k">Autores</span><span>Cristóbal Romero y Sebastián Ventura (2020)</span>
+      <span class="k">Revista</span><span><i>WIREs Data Mining and Knowledge Discovery, 10</i>(3), e1355</span>
+      <span class="k">Enlace</span><span><a href="https://doi.org/10.1002/widm.1355" target="_blank" rel="noopener">doi.org/10.1002/widm.1355</a></span>
+      <span class="k">Tema</span><span><span class="pill purple">Minería de datos educativos</span><span class="pill purple">Analítica del aprendizaje</span></span>
+    </div>
+    <div class="callout"><span class="e">🎓</span><div><b>Por qué este texto:</b> trata justo el campo de nuestro proyecto integrador, “Sistema inteligente para analizar datos académicos de estudiantes”, y se conecta con el tema de la deserción universitaria que trabajamos en Lectura y Escritura.</div></div>
+
+    <h2>Cómo se conectan las técnicas</h2>
+    <p>Cada técnica produce algo que usa la siguiente:</p>
+    <div class="flow"><span>① Lectura crítica</span><i>→</i><span>② Apuntes</span><i>→</i><span>③ Paráfrasis</span><i>→</i><span>④ Resumen</span></div>
+    <ul>
+      <li><b>La lectura crítica</b> decide qué es importante y qué se cuestiona.</li>
+      <li><b>Los apuntes</b> organizan lo seleccionado en una estructura.</li>
+      <li><b>La paráfrasis</b> solo es posible si se entendió y se ubicó la idea.</li>
+      <li><b>El resumen</b> jerarquiza los apuntes y reutiliza la paráfrasis.</li>
+    </ul>
+  </article>
+
+  <article class="page" id="tecnicas" data-ic="🧩" data-t="Aplicación de las técnicas" data-g="Fase 2 · Ejecución y monitoreo">
+    <div class="icon">🧩</div>
+    <h1>Aplicación paso a paso</h1>
+    <p class="lead">Ve un paso a la vez. Al terminar uno, pasa al siguiente.</p>
+    <div class="stepper" id="stepper">
+      <div class="dots"></div>
+
+      <div class="step" data-n="① Lectura crítica">
+        <h2>① Lectura crítica</h2>
+        <details open><summary>Antes de leer (10 min)</summary><div class="in"><ul>
+          <li><b>Tipo de texto:</b> artículo de revisión en una revista científica arbitrada; actualiza una revisión de los mismos autores de 2013.</li>
+          <li><b>Autores:</b> investigadores de la Universidad de Córdoba (España), con amplia trayectoria en el área.</li>
+          <li><b>Nuestro propósito:</b> saber qué datos y métodos podría usar un sistema que analiza datos de estudiantes, y qué riesgos tiene.</li>
+        </ul></div></details>
+        <details><summary>Durante la lectura: preguntas críticas</summary><div class="in">
+          <p><b>¿Cuál es el propósito?</b> Dar un panorama actualizado del campo: hitos, ciclo de descubrimiento de conocimiento, entornos, herramientas, datos, métodos y tendencias.</p>
+          <p><b>¿Cómo definen los conceptos?</b> EDM desarrolla métodos para explorar los datos de los entornos educativos. LA mide, recolecta, analiza y reporta datos de los estudiantes y sus contextos para mejorar el aprendizaje. La definición de LA <b>no es de ellos</b>: la toman de la comunidad de la conferencia LAK. Rastrear el origen de una definición es parte de leer críticamente.</p>
+          <p><b>¿Qué evidencias usan?</b> Clasifican la literatura en tablas. Es una revisión narrativa, sin experimentos propios: sus conclusiones dependen de los estudios que eligieron.</p>
+          <p><b>¿Qué tensiones hay?</b> Recomiendan modelos interpretables, pero reportan el aprendizaje profundo, que es opaco, como tendencia. Para nuestro proyecto es una decisión real: precisión frente a explicabilidad.</p>
+          <p><b>¿Qué retos reconocen?</b> Portabilidad de los modelos, cultura de datos, infraestructura y, sobre todo, privacidad y ética.</p>
+        </div></details>
+        <details><summary>Después de leer: valoración</summary><div class="in">
+          <p><b>A favor:</b> es completo, ordenado y sirve como mapa del campo.</p>
+          <p><b>En contra:</b> profundiza poco en cada método y, por ser de 2020, no cubre la IA generativa reciente.</p>
+          <p><b>Nuestra postura:</b> la analítica del aprendizaje puede apoyar la permanencia si se usa para <b>acompañar</b> y no para <b>etiquetar</b> a los estudiantes. <span class="todo">Ajusten con su opinión.</span></p>
+        </div></details>
+      </div>
+
+      <div class="step" data-n="② Apuntes">
+        <h2>② Apuntes con el método Cornell</h2>
+        <p>Preguntas a la izquierda, notas a la derecha y una síntesis abajo. Después se estudia tapando las notas.</p>
+        <div class="cornell">
+          <div class="cue"><div class="h">Preguntas clave</div>
+            <p>¿EDM o LA?</p><p>¿Pasos del ciclo?</p><p>¿De dónde salen los datos?</p><p>¿Qué métodos?</p><p>¿Qué retos?</p></div>
+          <div><div class="h">Notas</div><ul>
+            <li><b>EDM</b>: métodos de minería de datos. <b>LA</b>: datos → análisis → acción.</li>
+            <li><b>Ciclo:</b> entorno → datos → preprocesamiento → métodos → interpretación → entorno.</li>
+            <li><b>Entornos:</b> presencial, LMS, MOOC, tutores inteligentes, mixto.</li>
+            <li><b>Datos:</b> interacción, administrativos, demográficos y afectivos.</li>
+            <li><b>Métodos:</b> predicción, clustering, minería de procesos y textos, redes sociales, visualización, recomendación.</li>
+            <li><b>Tendencias:</b> alertas tempranas, tableros, aprendizaje profundo.</li>
+            <li><b>Retos:</b> portabilidad, infraestructura, privacidad y ética.</li></ul></div>
+          <div class="sum"><div class="h">Síntesis</div>EDM y LA convierten los datos de los estudiantes en conocimiento para mejorar el aprendizaje, en un ciclo que va del entorno a los datos y de vuelta; su madurez depende de resolver retos técnicos y éticos.</div>
+        </div>
+        <div class="callout"><span class="e">🗂️</span><div>Las preguntas se vuelven el guion del resumen y la síntesis, su primera oración.</div></div>
+      </div>
+
+      <div class="step" data-n="③ Paráfrasis">
+        <h2>③ Paráfrasis</h2>
+        <p class="muted">Fragmento original (sección 3.5):</p>
+        <blockquote>“white-box DM models such as decision trees are preferable to black-box models such as neural networks”</blockquote>
+        <details><summary>Ver nuestra paráfrasis</summary><div class="in">
+          <div class="callout green"><span class="e">✍️</span><div>Para que los docentes puedan entender y usar los resultados de un análisis, Romero y Ventura (2020) recomiendan modelos interpretables, como los árboles de decisión, en lugar de modelos opacos como las redes neuronales, cuyo funcionamiento interno es difícil de explicar.</div></div>
+          <p><b>Cómo ayudó la lectura crítica:</b> al leer la sección completa entendimos <i>por qué</i> los autores prefieren esos modelos y lo incluimos. La tensión con el aprendizaje profundo quedó en la valoración, no en la paráfrasis, para no mezclar nuestra opinión con la del autor.</p>
+        </div></details>
+        <h3>Lista de verificación</h3>
+        <div class="todo-list" data-key="para">
+          <label><input type="checkbox"><span>Cambia el vocabulario, no solo sinónimos sueltos.</span></label>
+          <label><input type="checkbox"><span>Cambia la estructura de la oración.</span></label>
+          <label><input type="checkbox"><span>Conserva el significado, sin opiniones.</span></label>
+          <label><input type="checkbox"><span>Incluye la cita (autor, año) en APA 7.</span></label>
+          <label><input type="checkbox"><span>Se entiende sin leer el original.</span></label>
+        </div><div class="count"></div>
+      </div>
+
+      <div class="step" data-n="④ Resumen">
+        <h2>④ Resumen</h2>
+        <p class="muted">Sigue el guion de las preguntas Cornell y reutiliza la paráfrasis (≈170 palabras).</p>
+        <div class="callout green"><span class="e">📝</span><div>Romero y Ventura (2020) presentan una revisión actualizada de la minería de datos educativos (EDM) y la analítica del aprendizaje (LA), dos áreas interdisciplinarias que transforman los datos producidos en contextos educativos en conocimiento para comprender y mejorar el aprendizaje. Los autores describen un ciclo que inicia en el entorno educativo, pasa por la recolección y el preprocesamiento de datos y por la aplicación de métodos, y regresa al entorno cuando los resultados se interpretan y se usan. Estos datos provienen de la educación presencial, de sistemas por computador, como los LMS y los MOOC, y de modalidades mixtas, e incluyen registros de interacción, información administrativa, demográfica y afectiva. Entre los métodos más usados se encuentran la predicción, el agrupamiento, la minería de procesos y de textos y la visualización, aplicados en sistemas de alerta temprana y tableros. Para que los docentes puedan usar los resultados, se recomiendan modelos interpretables. Finalmente, los autores señalan como retos la portabilidad de los modelos, la infraestructura, la privacidad y la ética.</div></div>
+        <h3>Lista de verificación</h3>
+        <div class="todo-list" data-key="resumen">
+          <label><input type="checkbox"><span>Abre con autor, año y tema central.</span></label>
+          <label><input type="checkbox"><span>Solo ideas principales, en orden lógico.</span></label>
+          <label><input type="checkbox"><span>Sin opiniones propias.</span></label>
+          <label><input type="checkbox"><span>Escrito con nuestras palabras.</span></label>
+          <label><input type="checkbox"><span>Entre 150 y 200 palabras.</span></label>
+        </div><div class="count"></div>
+      </div>
+
+      <div class="stepnav"><button class="btn" id="stPrev">← Anterior</button><button class="btn dark" id="stNext">Siguiente paso →</button></div>
+    </div>
+  </article>
+
+  <article class="page" id="monitoreo" data-ic="📊" data-t="Monitoreo" data-g="Fase 2 · Ejecución y monitoreo">
+    <div class="icon">📊</div>
+    <h1>¿Cómo sabemos que vamos bien?</h1>
+    <p class="lead">Tres mecanismos de monitoreo: comprensión, bitácora y seguimiento de los objetivos.</p>
+
+    <h2>1. ¿Estoy comprendiendo?</h2>
+    <p class="muted">Después de cada lectura:</p>
+    <div class="todo-list" data-key="comprension">
+      <label><input type="checkbox"><span>Explico la idea central en 2 minutos sin mirar el texto.</span></label>
+      <label><input type="checkbox"><span>Respondo las preguntas Cornell tapando las notas.</span></label>
+      <label><input type="checkbox"><span>Doy un ejemplo aplicado al proyecto integrador.</span></label>
+      <label><input type="checkbox"><span>Identifiqué un límite o debilidad del texto.</span></label>
+      <label><input type="checkbox"><span>Anoté en la bitácora las dudas que quedaron.</span></label>
+    </div><div class="count"></div>
+    <div class="callout"><span class="e">🚦</span><div><b>4 o 5 marcadas:</b> sigo adelante. <b>3 o menos:</b> cambio de estrategia (mapa conceptual, otra fuente) y, si persiste, pregunto al equipo y después al docente.</div></div>
+
+    <details><summary>Señales de alerta</summary><div class="in"><ul>
+      <li>Releer sin recordar nada.</li><li>No poder explicar sin mirar.</li><li>Errores repetidos en los ejercicios.</li><li>Dos bloques seguidos sin cumplir.</li><li>Cansancio o distracción constantes.</li></ul></div></details>
+
+    <h2>2. Bitácora</h2>
+    <p>Una línea por sesión: <b>fecha · técnica · qué entendí · qué dudas quedan · concentración (1 a 5)</b>. Es la evidencia para la revisión del domingo.</p>
+
+    <h2>3. Seguimiento de los objetivos SMART</h2>
+    <p class="muted">Escribe los valores de cada semana; el estado se calcula solo y queda guardado en este navegador.</p>
+    <div class="tw track"><table id="trackTable">
+      <thead><tr><th>Semana</th><th>O1 · bloques (de 6)</th><th>O2 · ficha (0 o 1)</th><th>O3 · escritura (0 o 1)</th><th>Estado</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p><small><span class="light g"></span>todo cumplido · <span class="light y"></span>falta uno · <span class="light r"></span>faltan dos o más</small></p>
+  </article>
+
+  <!-- ============ FASE 3 ============ -->
+  <article class="page" id="quiz" data-ic="✅" data-t="Autoevaluación" data-g="Fase 3 · Autoevaluación y ajuste">
+    <div class="icon">✅</div>
+    <h1>Autoevaluación</h1>
+    <p class="lead">Fase 3. Seis preguntas rápidas y una escala para valorar cada técnica.</p>
+    <div id="quizBox"></div>
+    <p><b id="quizScore">Puntaje: 0 / 6</b> <button class="btn no-print" id="quizReset" style="margin-left:8px">Volver a intentar</button></p>
+
+    <h2>¿Qué tanto me sirvió cada técnica?</h2>
+    <p class="muted">1 = nada · 5 = mucho</p>
+    <div class="likert" id="likert"><div></div><div class="h">1</div><div class="h">2</div><div class="h">3</div><div class="h">4</div><div class="h">5</div></div>
+    <p>Promedio: <b id="likertAvg">—</b> <span id="likertMsg" class="muted"></span></p>
+  </article>
+
+  <article class="page" id="ajustes" data-ic="🔁" data-t="Reflexión y ajustes" data-g="Fase 3 · Autoevaluación y ajuste">
+    <div class="icon">🔁</div>
+    <h1>Reflexión y ajustes</h1>
+    <p class="lead">Qué logramos, qué costó y qué cambiamos para el próximo ciclo.</p>
+    <div class="cols">
+      <div><h3>🌱 Logros</h3><ul>
+        <li>Pasamos de “leer y subrayar” a una ruta de cuatro pasos conectados.</li>
+        <li>Aprendimos a rastrear el origen de una definición.</li>
+        <li>Los objetivos ahora se pueden medir cada semana.</li>
+        <li>Usamos la IA como borrador que se verifica.</li></ul></div>
+      <div><h3>🪨 Dificultades</h3><ul>
+        <li>El vocabulario técnico en inglés hizo lenta la primera lectura.</li>
+        <li>La primera paráfrasis se parecía demasiado al original.</li>
+        <li>Coordinar horarios para la revisión cruzada.</li></ul>
+        <div class="todo-box">Agreguen las dificultades que vivieron esta semana.</div></div>
+    </div>
+
+    <h2>Ajustes para el próximo ciclo</h2>
+    <details open><summary>Si el vocabulario técnico frena la lectura</summary><div class="in">Glosario compartido: cada lectura aporta 5 términos con su definición en español.</div></details>
+    <details><summary>Si la paráfrasis se parece al original</summary><div class="in">Técnica “leer, cerrar, escribir”: leer el fragmento, cerrar el texto, escribir de memoria y luego comparar.</div></details>
+    <details><summary>Si el objetivo 1 queda bajo el 85 % dos semanas seguidas</summary><div class="in">Bajar a 4 Pomodoros de calidad y moverlos a la hora del día con más energía.</div></details>
+    <details><summary>Si la concentración en la bitácora es de 2 o menos</summary><div class="in">Pausas activas obligatorias, celular fuera del escritorio y una sesión menos ese día.</div></details>
+    <details><summary>Si el cuestionario da menos de 5 de 6</summary><div class="in">Repasar la técnica fallada con un ejemplo nuevo antes de la siguiente lectura.</div></details>
+
+    <h2>Cierre de la semana</h2>
+    <div class="todo-list" data-key="cierre">
+      <label><input type="checkbox"><span>Revisé el estado de los objetivos SMART.</span></label>
+      <label><input type="checkbox"><span>Hice el cuestionario y la escala.</span></label>
+      <label><input type="checkbox"><span>Escribí un logro y una dificultad en la bitácora.</span></label>
+      <label><input type="checkbox"><span>Elegí un ajuste para la próxima semana.</span></label>
+      <label><input type="checkbox"><span>Actualicé el calendario (vuelta a la fase 1).</span></label>
+    </div><div class="count"></div>
+  </article>
+
+  <!-- ============ IA ============ -->
+  <article class="page" id="ia" data-ic="🤖" data-t="Uso crítico y responsable de la IA" data-g="Cierre">
+    <div class="icon">🤖</div>
+    <h1>Uso crítico y responsable de la inteligencia artificial</h1>
+    <p class="lead">La IA fue un apoyo, no un sustituto de la comprensión, el análisis y la reflexión.</p>
+    <div class="props">
+      <span class="k">Herramienta</span><span>Claude (Anthropic), modelo Claude Opus 5.5</span>
+      <span class="k">Fecha de uso</span><span>Diciembre de 2026</span>
+      <span class="k">Para qué</span><span>Borrador de la estructura de la guía, propuesta de objetivos SMART y primera versión de esta página</span>
+    </div>
+
+    <h2>Prompts empleados</h2>
+    <details open><summary>Prompt 1 · Estructura y producto</summary><div class="in">
+      <pre>A partir del trabajo de la carpeta FISH (nuestra guía de aprendizaje autorregulado de la semana anterior), ayúdanos a producir una guía interactiva de autorregulación académica que integre lectura crítica, toma de apuntes, paráfrasis, resumen, planificación del tiempo y objetivos SMART, con las fases 1. Planificación, 2. Ejecución y monitoreo y 3. Autoevaluación y ajuste, y una sección «Uso crítico y responsable de la inteligencia artificial». Queremos hacerla como infografía interactiva en un archivo .html bien preparado con todo lo que pide la entrega.</pre></div></details>
+    <details><summary>Prompt 2 · Objetivos SMART</summary><div class="in">
+      <pre>Con base en nuestras dificultades (tiempo disponible, lectura de textos técnicos, escritura propia y estrés), propón tres objetivos SMART para estudiantes de primer semestre de Ingeniería en IA y Ciencia de Datos, y explica cómo cumple cada uno los cinco criterios.</pre>
+      <div class="todo-box">Confirmen o reemplacen por el prompt que usaron.</div></div></details>
+    <details><summary>Prompt 3 · Diseño</summary><div class="in">
+      <pre>Haz la página con un estilo minimalista y amigable, más intuitivo, para no sentirse abrumado al usarla.</pre></div></details>
+
+    <h2>Aportes de la IA</h2>
+    <ul>
+      <li>Estructura en páginas por fase, con listas de verificación, cuestionario y seguimiento semanal.</li>
+      <li>Propuesta inicial de los tres objetivos SMART y de la semana tipo.</li>
+      <li>Sugerencia del texto (Romero y Ventura, 2020) y borradores de apuntes, paráfrasis y resumen.</li>
+      <li>Lista inicial de referencias.</li>
+    </ul>
+
+    <h2>Qué modificamos y por qué</h2>
+    <details><summary>Objetivo genérico (“mejorar la comprensión lectora”)</summary><div class="in"><p><b>Cambio:</b> “1 artículo por semana, 6 semanas, 4 de 5 o más en la lista de comprensión”.</p><p><b>Por qué:</b> sin indicador ni plazo no es SMART; un objetivo debe poderse verificar (Doran, 1981).</p></div></details>
+    <details><summary>La “A” de SMART como criterio único</summary><div class="in"><p><b>Cambio:</b> aclaramos que en la versión original de Doran la “A” era <i>assignable</i> (asignable a un responsable) y que “alcanzable” es una adaptación posterior. Usamos “alcanzable”, pero cada objetivo tiene un responsable.</p><p><b>Por qué:</b> contrastamos con la fuente original (Doran, 1981).</p></div></details>
+    <details><summary>Fases sin respaldo teórico</summary><div class="in"><p><b>Cambio:</b> las relacionamos con el modelo cíclico de Zimmerman y la revisión de Panadero.</p><p><b>Por qué:</b> pertinencia académica (Zimmerman, 2002; Panadero, 2017).</p></div></details>
+    <details><summary>Releer y subrayar como estrategias principales</summary><div class="in"><p><b>Cambio:</b> priorizamos la práctica de recuperación y la autoexplicación.</p><p><b>Por qué:</b> releer y subrayar tienen baja utilidad según la evidencia (Dunlosky et al., 2013).</p></div></details>
+    <details><summary>Referencias sugeridas por la IA</summary><div class="in"><p><b>Cambio:</b> comprobamos cada una (DOI, editorial o repositorio) y descartamos lo que no se pudo verificar.</p><p><b>Por qué:</b> la IA puede inventar referencias; la UNESCO (2023) recomienda verificar sus resultados.</p></div></details>
+    <details><summary>Diseño inicial demasiado cargado</summary><div class="in"><p><b>Cambio:</b> pedimos rehacer la página en un estilo minimalista, con páginas cortas, bloques plegables y pasos.</p><p><b>Por qué:</b> la primera versión mostraba todo a la vez y abrumaba; una guía de autorregulación debe ser fácil de usar.</p></div></details>
+    <details><summary>Fortalezas, dificultades y horario genéricos</summary><div class="in"><p><span class="todo">Describan cómo los adaptaron con sus datos reales.</span></p></div></details>
+    <div class="todo-box">Agreguen al menos un cambio hecho por ustedes mismos, con su justificación.</div>
+
+    <h2>Verificación</h2>
+    <div class="todo-list" data-key="ia">
+      <label><input type="checkbox"><span>Abrimos el DOI o enlace oficial de cada referencia.</span></label>
+      <label><input type="checkbox"><span>Leímos el artículo nosotros mismos, no solo el resumen de la IA.</span></label>
+      <label><input type="checkbox"><span>Las definiciones (SMART, autorregulación, EDM, LA) coinciden con las fuentes.</span></label>
+      <label><input type="checkbox"><span>Los objetivos reflejan nuestras dificultades reales.</span></label>
+      <label><input type="checkbox"><span>No compartimos datos personales innecesarios con la herramienta.</span></label>
+    </div><div class="count"></div>
+
+    <div class="callout purple"><span class="e">🤝</span><div><b>Declaración del equipo.</b> Usamos la IA generativa para estructurar y redactar borradores. Las decisiones, la verificación de fuentes, la adaptación de los objetivos y la reflexión son responsabilidad del equipo. Sabemos que la IA puede equivocarse o inventar información, por eso contrastamos todo con las fuentes de la página de referencias.</div></div>
+  </article>
+
+  <article class="page refs" id="referencias" data-ic="📚" data-t="Referencias" data-g="Cierre">
+    <div class="icon">📚</div>
+    <h1>Referencias</h1>
+    <p class="lead">Formato APA 7.ª edición.</p>
+    <p>Anthropic. (2026). <i>Claude</i> (versión Claude Opus 5.5) [Modelo de lenguaje de gran tamaño]. <a href="https://claude.ai" target="_blank" rel="noopener">https://claude.ai</a></p>
+    <p>Cirillo, F. (2018). <i>The Pomodoro Technique: The acclaimed time-management system that has transformed how we work.</i> Currency.</p>
+    <p>Doran, G. T. (1981). There’s a S.M.A.R.T. way to write management’s goals and objectives. <i>Management Review, 70</i>(11), 35–36.</p>
+    <p>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students’ learning with effective learning techniques: Promising directions from cognitive and educational psychology. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58. <a href="https://doi.org/10.1177/1529100612453266" target="_blank" rel="noopener">https://doi.org/10.1177/1529100612453266</a></p>
+    <p>Panadero, E. (2017). A review of self-regulated learning: Six models and four directions for research. <i>Frontiers in Psychology, 8</i>, Artículo 422. <a href="https://doi.org/10.3389/fpsyg.2017.00422" target="_blank" rel="noopener">https://doi.org/10.3389/fpsyg.2017.00422</a></p>
+    <p><span class="todo">Apellido, N.</span> (2026). <i>Diseño de una guía para el aprendizaje autorregulado para contribuir a la realización del proyecto integrador de primer semestre</i> [Trabajo de curso no publicado]. Universidad del Cauca.</p>
+    <p>Romero, C., &amp; Ventura, S. (2020). Educational data mining and learning analytics: An updated survey. <i>WIREs Data Mining and Knowledge Discovery, 10</i>(3), e1355. <a href="https://doi.org/10.1002/widm.1355" target="_blank" rel="noopener">https://doi.org/10.1002/widm.1355</a></p>
+    <p>UNESCO. (2023). <i>Guidance for generative AI in education and research.</i> UNESCO. <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">https://unesdoc.unesco.org/ark:/48223/pf0000386693</a></p>
+    <p>Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. <i>Theory Into Practice, 41</i>(2), 64–70. <a href="https://doi.org/10.1207/s15430421tip4102_2" target="_blank" rel="noopener">https://doi.org/10.1207/s15430421tip4102_2</a></p>
+  </article>
+</main>
+
+<script>
+{
+  let store={};
+  try{store=JSON.parse(localStorage.getItem('guiaAutorreg_v2')||'{}')}catch(e){}
+  const save=()=>{try{localStorage.setItem('guiaAutorreg_v2',JSON.stringify(store))}catch(e){}};
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+  /* ---- Páginas y menú ---- */
+  const pages=$$('.page'), nav=$('#nav'), main=$('#main');
+  let lastG=null, html='';
+  pages.forEach(p=>{
+    const g=p.dataset.g||'';
+    if(g!==lastG){ if(g) html+='<div class="navlbl">'+g+'</div>'; lastG=g; }
+    html+='<a data-go="'+p.id+'"><span class="ic">'+p.dataset.ic+'</span>'+p.dataset.t+'<span class="ok">✓</span></a>';
+  });
+  nav.innerHTML=html;
+  const seen=new Set(store.seen||[]);
+  $('#seenT').textContent=pages.length;
+  function show(id){
+    const p=document.getElementById(id)||pages[0];
+    pages.forEach(x=>x.classList.toggle('on',x===p));
+    $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.go===p.id));
+    $('#crumb').innerHTML=(p.dataset.g?p.dataset.g+' / ':'')+'<b>'+p.dataset.t+'</b>';
+    seen.add(p.id); store.seen=[...seen]; save();
+    $$('#nav a').forEach(a=>a.classList.toggle('seen',seen.has(a.dataset.go)));
+    $('#seenN').textContent=seen.size; $('#seenBar').style.width=(seen.size/pages.length*100)+'%';
+    main.scrollTop=0; document.body.classList.remove('menu');
+    try{ if(location.hash!=='#'+p.id) history.replaceState(null,'','#'+p.id); }catch(e){}
+    buildPager(p);
+  }
+  function buildPager(p){
+    $$('.pager').forEach(x=>x.remove());
+    const i=pages.indexOf(p), pr=pages[i-1], nx=pages[i+1];
+    const d=document.createElement('div'); d.className='pager';
+    d.innerHTML=(pr?'<button data-go="'+pr.id+'"><small>← Anterior</small>'+pr.dataset.t+'</button>':'')+
+                (nx?'<button class="nx" data-go="'+nx.id+'"><small>Siguiente →</small>'+nx.dataset.t+'</button>':'');
+    p.appendChild(d);
+  }
+  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){e.preventDefault();show(g.dataset.go)}});
+  addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  $('#menuBtn').onclick=()=>document.body.classList.toggle('menu');
+
+  /* ---- Pendientes ---- */
+  const tb=$('#toggleTodo');
+  function setTodo(h){document.body.classList.toggle('hide-todo',h);tb.textContent=h?'✎ Mostrar pendientes':'✎ Ocultar pendientes';store.hideTodo=h;save()}
+  tb.onclick=()=>setTodo(!document.body.classList.contains('hide-todo'));
+  if(store.hideTodo) setTodo(true);
+
+  /* ---- Listas de verificación ---- */
+  $$('.todo-list').forEach(cl=>{
+    const k='cl_'+cl.dataset.key, boxes=[...cl.querySelectorAll('input')], cnt=cl.nextElementSibling, st=store[k]||[];
+    const upd=()=>{const n=boxes.filter(b=>b.checked).length;cnt.textContent=n+' de '+boxes.length+' listos';
+      boxes.forEach(b=>b.closest('label').classList.toggle('done',b.checked));store[k]=boxes.map(b=>b.checked);save()};
+    boxes.forEach((b,i)=>{b.checked=!!st[i];b.onchange=upd});upd();
+  });
+
+  /* ---- Pasos de las técnicas ---- */
+  const steps=$$('#stepper .step'), dots=$('#stepper .dots');
+  let cur=0;
+  dots.innerHTML=steps.map((s,i)=>'<button data-i="'+i+'">'+s.dataset.n+'</button>').join('');
+  const dbs=[...dots.children];
+  function go(i){cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach((s,j)=>s.classList.toggle('on',j===cur));
+    dbs.forEach((b,j)=>{b.classList.toggle('on',j===cur);b.classList.toggle('done',j<cur)});
+    $('#stPrev').style.visibility=cur?'visible':'hidden';
+    $('#stNext').style.visibility=cur<steps.length-1?'visible':'hidden';
+    main.scrollTop=0;}
+  dbs.forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  $('#stPrev').onclick=()=>go(cur-1); $('#stNext').onclick=()=>go(cur+1);
+  go(0);
+
+  /* ---- Pomodoro ---- */
+  let work=true,left=1500,timer=null,count=store.pomoDate===new Date().toDateString()?(store.pomoCount||0):0;
+  const clk=$('#pomoClock'),md=$('#pomoMode'),cn=$('#pomoCount'),sb=$('#pomoStart');
+  const draw=()=>{clk.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+    md.textContent=work?'Trabajo':(count%4===0?'Pausa larga':'Pausa');md.className='pill '+(work?'blue':'green');cn.textContent=count};
+  const next=()=>{if(work){count++;store.pomoCount=count;store.pomoDate=new Date().toDateString();save()}work=!work;left=work?1500:(count%4===0?1200:300);draw()};
+  const beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.4)}catch(e){}};
+  sb.onclick=()=>{if(timer){clearInterval(timer);timer=null;sb.textContent='Continuar';return}
+    sb.textContent='Pausar';timer=setInterval(()=>{left--;if(left<=0){beep();next()}draw()},1000)};
+  $('#pomoReset').onclick=()=>{clearInterval(timer);timer=null;work=true;left=1500;sb.textContent='Iniciar';draw()};
+  $('#pomoSkip').onclick=next; draw();
+
+  /* ---- Seguimiento SMART ---- */
+  const tbody=$('#trackTable tbody'); store.track=store.track||[];
+  for(let w=0;w<6;w++){
+    const r=document.createElement('tr'), v=store.track[w]||['','',''];
+    r.innerHTML='<td>Semana '+(w+1)+'</td>'+[0,1,2].map(j=>'<td><input type="number" min="0" max="'+(j?1:6)+'" aria-label="Semana '+(w+1)+' objetivo '+(j+1)+'"></td>').join('')+'<td><span class="light"></span><span class="txt muted">Sin datos</span></td>';
+    tbody.appendChild(r);
+    const ins=[...r.querySelectorAll('input')]; ins.forEach((x,j)=>x.value=v[j]);
+    const upd=()=>{const vals=ins.map(x=>x.value);store.track[w]=vals;save();
+      const l=r.querySelector('.light'),t=r.querySelector('.txt');
+      if(vals.every(x=>x==='')){l.className='light';t.textContent='Sin datos';return}
+      const f=[(+vals[0]||0)/6<.85,(+vals[1]||0)<1,(+vals[2]||0)<1].filter(Boolean).length;
+      l.className='light '+(f===0?'g':f===1?'y':'r');
+      t.textContent=f===0?'Cumplido':f===1?'Revisar':'Aplicar ajustes (fase 3)'};
+    ins.forEach(x=>x.oninput=upd); upd();
+  }
+
+  /* ---- Cuestionario ---- */
+  const Q=[
+    {q:'“Mejorar mi comprensión lectora este semestre”. ¿Qué le falta para ser SMART?',o:['Nada, ya es SMART','Un indicador medible y un plazo concreto','Ser más ambicioso','La aprobación del docente'],a:1,f:'Sin indicador ni plazo concreto no se puede verificar si se cumplió.'},
+    {q:'¿Cuál es una buena paráfrasis?',o:['Cambiar algunas palabras por sinónimos y dejar la estructura','Copiar la frase entre comillas','Reexpresar la idea con vocabulario y estructura propios, conservar el sentido y citar','Resumir todo el artículo en una línea'],a:2,f:'Cambiar solo sinónimos sigue siendo plagio; la paráfrasis siempre lleva cita.'},
+    {q:'En Cornell, ¿para qué sirve la columna de preguntas?',o:['Para copiar los títulos','Para estudiar después tapando las notas','Para la bibliografía','Para el resumen final'],a:1,f:'Permite la práctica de recuperación, un mecanismo de monitoreo.'},
+    {q:'¿Qué diferencia un resumen de una paráfrasis?',o:['El resumen sintetiza todo el texto; la paráfrasis reformula una idea concreta','Son lo mismo','El resumen incluye la opinión del lector','La paráfrasis no necesita cita'],a:0,f:'El resumen reduce y jerarquiza; la paráfrasis reformula. Ninguno lleva opiniones.'},
+    {q:'Según Dunlosky et al. (2013), ¿qué estrategia es más útil?',o:['Releer varias veces','Subrayar','Practicar la recuperación (autoevaluarse)','Pasar los apuntes en limpio'],a:2,f:'La práctica de recuperación tiene alta utilidad; releer y subrayar, baja.'},
+    {q:'La IA te da una referencia con DOI. ¿Qué haces?',o:['La incluyo, tiene DOI','Abro el DOI o la busco en una base confiable antes de usarla','Le pido a la IA que confirme','Nunca uso referencias'],a:1,f:'La IA puede inventar referencias que parecen reales: hay que verificar en la fuente.'}
+  ];
+  const qb=$('#quizBox'), sc=$('#quizScore');
+  function quiz(){let score=0,done=0;
+    qb.innerHTML=Q.map((it,i)=>'<div class="qz"><p>'+(i+1)+'. '+it.q+'</p>'+it.o.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+o+'</label>').join('')+'<div class="fb"></div></div>').join('');
+    $$('.qz').forEach((d,i)=>d.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
+      if(d.classList.contains('answered'))return; d.classList.add('answered'); done++;
+      const j=+inp.value, ok=j===Q[i].a; if(ok)score++;
+      d.querySelectorAll('label').forEach((l,k)=>{if(k===Q[i].a)l.classList.add('right');else if(k===j)l.classList.add('wrong');l.querySelector('input').disabled=true});
+      d.querySelector('.fb').textContent=(ok?'Correcto. ':'Revisa: ')+Q[i].f;
+      sc.textContent='Puntaje: '+score+' / '+Q.length+(done===Q.length?(score>=5?' · ¡Muy bien!':' · Repasa en “Reflexión y ajustes”'):'');
+    }));
+    sc.textContent='Puntaje: 0 / '+Q.length;}
+  $('#quizReset').onclick=quiz; quiz();
+
+  /* ---- Escala ---- */
+  const L=['Lectura crítica','Apuntes Cornell','Paráfrasis','Resumen','Planificación del tiempo','Objetivos SMART'];
+  const lk=$('#likert'), lv=store.likert||{};
+  L.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;lk.appendChild(d);
+    for(let v=1;v<=5;v++){const r=document.createElement('input');r.type='radio';r.name='lk'+i;r.value=v;r.setAttribute('aria-label',t+': '+v);if(+lv[i]===v)r.checked=true;
+      r.onchange=()=>{lv[i]=v;store.likert=lv;save();avg()};lk.appendChild(r)}});
+  function avg(){const ks=Object.keys(lv);if(!ks.length)return;
+    const a=ks.reduce((s,k)=>s+ +lv[k],0)/ks.length; $('#likertAvg').textContent=a.toFixed(1)+' / 5';
+    const m=ks.reduce((x,k)=>x===null||lv[k]<lv[x]?k:x,null);
+    $('#likertMsg').textContent=lv[m]<=3?'· Reforzar: '+L[m]:'· Las técnicas están funcionando'}
+  avg();
+
+  show(location.hash.slice(1)||'inicio');
+}
+</script>
+</body>
+</html>
